@@ -62,6 +62,7 @@ import {
   FirebaseReferenceInput,
 } from "./FirebaseReferenceFields";
 import firebase from "firebase/compat/app";
+import { usnFromEmail } from "./utils/usn";
 import "firebase/compat/auth";
 import "firebase/compat/firestore";
 
@@ -76,51 +77,6 @@ const firebaseConfig = {
 };
 firebase.initializeApp(firebaseConfig);
 const database = firebase.firestore();
-
-const PostFilter = (props) => (
-  <Filter {...props}>
-    <TextInput label="Search" source="title" alwaysOn />
-  </Filter>
-);
-
-const ReferenceFilter = (props) => (
-  <Filter {...props}>
-    <ReferenceInput
-      label="Organization"
-      source="user.id"
-      reference="users"
-      allowEmpty
-    >
-      <SelectInput optionText="name" />
-    </ReferenceInput>
-  </Filter>
-);
-
-const LastVisitedFilter = () => (
-  <FilterList label="Last visited" icon={<AccessTimeIcon />}>
-    <FilterListItem
-      label="Pending"
-      value={{
-        last_seen_gte: endOfYesterday().toISOString(),
-        last_seen_lte: undefined,
-      }}
-    />
-    <FilterListItem
-      label="In Progress"
-      value={{
-        last_seen_gte: startOfWeek(new Date()).toISOString(),
-        last_seen_lte: undefined,
-      }}
-    />
-    <FilterListItem
-      label="Resolved"
-      value={{
-        last_seen_gte: subWeeks(startOfWeek(new Date()), 1).toISOString(),
-        last_seen_lte: startOfWeek(new Date()).toISOString(),
-      }}
-    />
-  </FilterList>
-);
 
 const Div = styled("div")(({ theme }) => ({
   ...theme.typography.button,
@@ -231,16 +187,10 @@ const title = [required()];
 
 export const PostCreate = (props) => {
   //assign display name if user is logged in
-  if (firebase.auth().currentUser) {
-    var name = firebase.auth().currentUser.displayName;
-    var email = firebase.auth().currentUser.email;
-    //strip the email to get the USN
-    email = email.substring(0, email.indexOf("@"));
-    console.log(email);
-  } else {
-    var name = "";
-    var email = "1MS";
-  }
+  const currentUser = firebase.auth().currentUser;
+  const name = currentUser ? currentUser.displayName || "" : "";
+  // the email local-part is the student's USN
+  const email = usnFromEmail(currentUser && currentUser.email);
   return (
     <Create redirect="show" {...props}>
       <SimpleForm>
@@ -490,16 +440,10 @@ export const FoundShow = (props) => (
 
 export const FoundCreate = (props) => {
   //assign display name if user is logged in
-  if (firebase.auth().currentUser) {
-    var name = firebase.auth().currentUser.displayName;
-    var email = firebase.auth().currentUser.email;
-    //strip the email to get the USN
-    email = email.substring(0, email.indexOf("@"));
-    console.log(email);
-  } else {
-    var name = "";
-    var email = "1MS";
-  }
+  const currentUser = firebase.auth().currentUser;
+  const name = currentUser ? currentUser.displayName || "" : "";
+  // the email local-part is the student's USN
+  const email = usnFromEmail(currentUser && currentUser.email);
   return (
     <Create redirect="show" {...props}>
       <SimpleForm>
@@ -744,16 +688,10 @@ export const LostShow = (props) => (
 
 export const LostCreate = (props) => {
   //assign display name if user is logged in
-  if (firebase.auth().currentUser) {
-    var name = firebase.auth().currentUser.displayName;
-    var email = firebase.auth().currentUser.email;
-    //strip the email to get the USN
-    email = email.substring(0, email.indexOf("@"));
-    console.log(email);
-  } else {
-    var name = "";
-    var email = "1MS";
-  }
+  const currentUser = firebase.auth().currentUser;
+  const name = currentUser ? currentUser.displayName || "" : "";
+  // the email local-part is the student's USN
+  const email = usnFromEmail(currentUser && currentUser.email);
   return (
     <Create redirect="show" {...props}>
       <SimpleForm>
