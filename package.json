@@ -27,8 +27,8 @@
     "styled-system": "5.1.5"
   },
   "devDependencies": {
+    "ajv": "^8.20.0",
     "concurrently": "4.1.1",
-    "cpx": "1.5.0",
     "gh-pages": "3.2.3"
   },
   "scripts": {
@@ -37,6 +37,7 @@
     "build-ci": "react-scripts build",
     "cp-dist": "rm -rf ./node_modules/react-admin-firebase/dist && cp -r ../dist ./node_modules/react-admin-firebase/dist",
     "test": "react-scripts test --env=jsdom",
+    "test:ci": "react-scripts test --env=jsdom --watchAll=false --testPathIgnorePatterns=src/common",
     "eject": "react-scripts eject",
     "deploy": "gh-pages -d build"
   },
